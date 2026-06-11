@@ -1,0 +1,91 @@
+# Examples
+
+Input → output pairs for the {{skill_name}} skill. These exercise the macros, alias convention, heavy-column exclusion, and tenancy context against the {{database_description}} schema. Add new entries when the skill fumbles a pattern.
+
+The meta-skill seeds this file with 4-6 examples. Replace placeholders with real tables / columns from the target schema. Pick the **central table** (highest FK fan-in, or named in the interview as "headline analytics") for examples 1-3; pick a **tenant table** for example 4; pick a **multi-table chain** for example 5.
+
+---
+
+## Example 1 — Recent rows from a heavy-column table (defaults)
+
+**Input:**
+> recent rows in {{central_table}} {{simple_filter_example}}
+
+**Output:**
+```sql
+{{example_1_sql}}
+```
+
+Notes: heavy columns ({{heavy_cols_csv}}) excluded from default `select`. Include explicitly when needed.
+
+---
+
+## Example 2 — Inspecting a heavy column without pulling it through
+
+**Input:**
+> show {{central_table}} rows from @recent(1h), preview the {{heavy_col}}
+
+**Output:**
+```sql
+{{example_2_sql}}
+```
+
+Notes: `@preview(col)` and `@size(col)` expanded inline. Use `@pretty(col)` for full readable JSONB.
+
+---
+
+## Example 3 — Aggregation by a dimension
+
+**Input:**
+> {{aggregation_input_example}}
+
+**Output:**
+```sql
+{{example_3_sql}}
+```
+
+Notes: {{aggregation_notes}}.
+
+---
+
+## Example 4 — Per-tenant scoped query
+
+**Input:**
+> {{per_tenant_input_example}}
+
+**Output:**
+```sql
+{{example_4_sql}}
+```
+
+Notes: explicit tenancy filter because the request named a specific tenant. Default queries omit it (admin/RLS-bypass mode).
+
+---
+
+## Example 5 — Multi-table join chain
+
+**Input:**
+> {{join_chain_input}}
+
+**Output:**
+```sql
+{{example_5_sql}}
+```
+
+Notes: {{join_chain_notes}}. `@recent(...)` anchored on the leftmost FROM-table per the macro rule.
+
+---
+
+## Example 6 — Status-column footgun (only if applicable)
+
+Include this example only if the schema has tables that disagree on `status` vs `*_status` naming.
+
+**Input:**
+> {{status_input_example}}
+
+**Output:**
+```sql
+{{example_6_sql}}
+```
+
+Notes: {{status_table}} uses `{{status_col_name}}`, NOT `status`. Easy to typo.

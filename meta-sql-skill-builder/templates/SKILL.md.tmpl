@@ -1,0 +1,61 @@
+---
+name: {{skill_name}}
+description: Generate {{dialect}} queries from simplified prose or shorthand. Use when the user asks for a SQL query, wants to query the database, or uses `@<macro>` syntax. Consults schema files for table definitions and expands macros defined in this file.
+schema_source_commit: {{schema_source_commit}}
+---
+
+# {{Skill Title}}
+
+Generates {{dialect}} queries from simplified inputs. Reads only the schema files needed for the request.
+
+## Workflow
+
+1. Read `schema/INDEX.md` and `examples.md` **in parallel**. INDEX maps user terms (synonyms, table names) to tables; `examples.md` shows how the macros, aliases, and conventions compose into real queries — skim for an analogous shape, especially for ambiguous requests, multi-macro inputs, or unfamiliar join chains.
+2. Read the relevant `schema/<table>.md` files **in a single parallel batch** — never sequentially.
+3. If unsure which table a noun refers to, ask once before guessing. Do not invent columns.
+4. Expand any `@macro` references using the table below.
+5. Emit a single {{dialect}} query in a ```sql block. Do not run it. Do not add commentary unless the user asked for an explanation.
+
+## Dialect
+
+{{dialect_paragraph}}
+
+## Conventions
+
+- Lowercase keywords (`select`, `from`, `where`).
+- Use the per-table aliases listed in `schema/INDEX.md` (e.g., {{alias_examples}}). These are the canonical aliases for this skill.
+- Prefer CTEs over nested subqueries when the query has more than one logical step.
+- Always list columns explicitly in the final `select`. Never `select *` in output.
+- For tables with a soft-delete column, include the soft-delete filter automatically unless the request explicitly asks about deleted rows. Soft-delete columns are noted per-table.
+- {{tenancy_convention_line}}
+- **Heavy columns excluded by default.** Tables with a `## Heavy columns` section in their schema file get those columns omitted from the default `select`. Include them only when the request asks for the contents. To inspect without dragging the full payload, use `@preview(col)` or `@size(col)`.
+{{status_quirks_bullet_or_blank}}
+
+## Macros
+
+Macros use the `@` sigil so they don't collide with SQL identifiers. Static macros are bare names; parameterized macros take arguments in parens.
+
+{{macro_table_for_dialect}}
+
+When a macro and an explicit filter conflict, the explicit filter wins and the macro is skipped — flag this in a one-line comment above the query.
+
+`@recent(...)` anchors on the leftmost FROM table's `created_at` by default. Use `@recent(N<unit> on <col>)` to override.
+
+## Adding tables
+
+1. Copy `schema/_template.md` to `schema/<table>.md` and fill it in.
+2. Add a one-line entry to `schema/INDEX.md` with synonyms.
+
+## Adding macros
+
+Add a row to the macro table above. If the macro is non-trivial, add an entry to `examples.md` showing it in use.
+
+## Checking for schema drift
+
+This skill was generated from the schema at commit **`{{schema_source_commit}}`**. To see if the schema has changed:
+
+```bash
+git diff {{schema_source_commit}} -- <path/to/schema/file>
+```
+
+If the diff shows structural changes to tables the skill queries, consider regenerating the skill to stay in sync.

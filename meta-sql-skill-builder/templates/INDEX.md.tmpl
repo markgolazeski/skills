@@ -1,0 +1,31 @@
+# Schema Index
+
+One-line summary per table of {{database_description}}. Read this first to figure out which `schema/<table>.md` files to load. Match user terms against `Table` and the descriptive text in `Purpose`.
+
+{{inheritance_and_tenancy_preamble}}
+
+| Table | Alias | Inherits | Purpose |
+| --- | --- | --- | --- |
+{{table_rows}}
+
+{{alias_notes_section}}
+
+---
+
+## Tenancy preamble variants
+
+Pick the one matching the auth context chosen at build time:
+
+### admin / RLS-bypass
+
+> **Inheritance and tenancy.** {{inheritance_summary}} **Queries are run as admin / superuser, so RLS is bypassed.** Generated queries should NOT add an `{{tenant_col}} = ...` filter by default — cross-tenant is the typical case for analytics. Add an explicit filter only when the request scopes to a specific tenant. Soft-delete / disable filters are per-table — see each table's "Common patterns".
+
+### RLS-enforced
+
+> **Inheritance and tenancy.** {{inheritance_summary}} Multi-tenancy is enforced by RLS using `{{rls_setting}}`; **generated queries should NOT add a redundant `{{tenant_col}} = ...` filter.** Soft-delete is per-table — see each table's "Common patterns".
+
+### scoped per-user
+
+> **Inheritance and tenancy.** {{inheritance_summary}} Queries are scoped per-user; **every tenant-scoped table gets `{{tenant_col}} = :{{tenant_col}}` automatically.** Soft-delete is per-table — see each table's "Common patterns".
+
+(Remove the variants block from the actual generated INDEX.md — it's only here for the meta-skill's reference.)
