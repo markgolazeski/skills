@@ -1,0 +1,4 @@
+interface:
+  display_name: "Socratic Review"
+  short_description: "Probe code understanding with adaptive questions."
+  default_prompt: "Use $socratic-review to help me understand this code, feature, or diff through one question at a time."
