@@ -21,6 +21,16 @@ This is not a test, criticism, checklist, or replacement for verification. It is
 - Do not claim test or production correctness from this process.
 - Do not write a summary artifact to disk unless the user explicitly asks or agrees.
 
+## Preflight: Prompt Suggestions
+
+Some harnesses suggest follow-up prompts to the user. During a Socratic session those suggestions can hand the user a plausible answer to the open question, which defeats the retrieval exercise.
+
+If the harness is Claude Code (or another harness whose prompt-suggestion setting you can inspect), check once before the first question whether suggestions are disabled. In Claude Code the setting is `promptSuggestionEnabled` in `.claude/settings.local.json`, `.claude/settings.json`, or `~/.claude/settings.json` (in that precedence order), or the `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` env var; suggestions are on by default when nothing sets it.
+
+If suggestions appear enabled or unset, tell the user that suggested prompts may leak answers mid-quiz and ask them to turn the setting off — in Claude Code via the "Prompt suggestions" toggle in `/config`, which takes effect immediately. Offer to persist `"promptSuggestionEnabled": false` in their settings file for future sessions, but do not edit settings files without agreement.
+
+This check is best-effort. If you cannot tell what harness you are running in, the harness has no such feature, or the user declines, note it once at most and continue with the session — never block on it.
+
 ## Intake
 
 Clarify the target only if the request is ambiguous enough that exploration would be wasteful. Otherwise infer the target from the prompt and repository state.
