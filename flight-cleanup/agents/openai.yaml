@@ -1,0 +1,7 @@
+interface:
+  display_name: "Flight Cleanup"
+  short_description: "Turn booking emails into compact local-time itineraries"
+  default_prompt: "Use $flight-cleanup to format the travel details below."
+
+policy:
+  allow_implicit_invocation: false
